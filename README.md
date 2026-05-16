@@ -35,12 +35,26 @@ Drag one or more prefabs into the **Prefabs** list in the Asset Painter window. 
 | **Randomize Rotation** | Applies a random Y-axis rotation to each placed prefab |
 | **Scale Range** | Min/max uniform scale applied randomly to each instance |
 
+### Marking Paintable Surfaces
+
+The brush only paints on surfaces that have a **Paintable Target** component. This prevents accidentally painting onto geometry you don't intend to affect.
+
+To mark a mesh as paintable:
+
+1. Select the GameObject in the Hierarchy.
+2. Click **Add Component → Asset Painter → Paintable Target**.
+
+Paintable surfaces are outlined in green in the Scene View. The **Is Enabled** checkbox on the component lets you temporarily exclude a surface without removing the component.
+
+> **Note:** The object must also have a **Collider** for hit detection. A warning is shown in the Inspector if no collider is found.
+
 ### Painting
 
-1. Select the Asset Painter window so it is active.
-2. Hover over any mesh with a collider in the Scene View — a green disc shows the brush area.
-3. **Left-click** to paint prefabs at that location.
-4. All placements are fully **undoable** (Ctrl/Cmd+Z).
+1. Open **Tools → Asset Painter** and keep the window focused.
+2. Hover over a **Paintable Target** mesh in the Scene View — a green disc shows the brush area.
+3. Hovering a mesh *without* a Paintable Target shows a red disc and a "Not paintable" label.
+4. **Left-click** to paint prefabs at that location.
+5. All placements are fully **undoable** (Ctrl/Cmd+Z).
 
 ## Limitations
 

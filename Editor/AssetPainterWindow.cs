@@ -47,17 +47,23 @@ namespace BurntoutStudio.AssetPainter
             if (_brush == null) return;
 
             var ray = HandleUtility.GUIPointToWorldRay(Event.current.mousePosition);
-            if (!MeshSampler.Raycast(ray, out var hit)) return;
 
-            // Draw brush gizmo
-            Handles.color = new Color(0f, 1f, 0.5f, 0.4f);
-            Handles.DrawWireDisc(hit.point, hit.normal, _brush.Radius);
-
-            if (Event.current.type == EventType.MouseDown && Event.current.button == 0)
+            if (MeshSampler.Raycast(ray, out var hit))
             {
-                var ctx = new PlacementContext(hit, _brush);
-                AssetPainterBrush.Paint(ctx);
-                Event.current.Use();
+                Handles.color = new Color(0f, 1f, 0.5f, 0.4f);
+                Handles.DrawWireDisc(hit.point, hit.normal, _brush.Radius);
+
+                if (Event.current.type == EventType.MouseDown && Event.current.button == 0)
+                {
+                    AssetPainterBrush.Paint(new PlacementContext(hit, _brush));
+                    Event.current.Use();
+                }
+            }
+            else if (MeshSampler.RaycastAny(ray, out var anyHit))
+            {
+                Handles.color = new Color(1f, 0.3f, 0.3f, 0.35f);
+                Handles.DrawWireDisc(anyHit.point, anyHit.normal, _brush.Radius);
+                Handles.Label(anyHit.point, " Not paintable — add a Paintable Target component");
             }
 
             sceneView.Repaint();

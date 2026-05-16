@@ -1,7 +1,9 @@
 {
   "name": "AssetPainterTool.Editor",
   "rootNamespace": "BurntoutStudio.AssetPainter",
-  "references": [],
+  "references": [
+    "AssetPainterTool.Runtime"
+  ],
   "includePlatforms": ["Editor"],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
