@@ -8,10 +8,29 @@ A Unity Editor plugin that lets you paint prefabs onto the surface of **any mesh
 
 ## Installation
 
+### From GitHub (recommended)
+
 1. Open your Unity project.
 2. Open **Window → Package Manager**.
+3. Click the **+** button → **Add package from git URL…**
+4. Paste the URL and click **Add**:
+
+```
+https://github.com/ShawnsonB/PrefabPainter.git
+```
+
+To lock to a specific release, append the tag:
+
+```
+https://github.com/ShawnsonB/PrefabPainter.git#v0.1.0
+```
+
+### From Disk (local development)
+
+1. Clone the repository.
+2. Open **Window → Package Manager**.
 3. Click the **+** button → **Add package from disk…**
-4. Navigate to the cloned `AssetPainterTool/` folder and select `package.json`.
+4. Navigate to the cloned folder and select `package.json`.
 
 The package will compile and the tool will be available immediately.
 
