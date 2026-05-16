@@ -66,6 +66,17 @@ Single test via CLI (Unity batch mode):
   -logFile -
 ```
 
+## README Maintenance
+
+**Keep `README.md` up to date whenever features change.** Specifically:
+
+- Adding or removing a brush setting → update the Settings table in README.
+- Adding a new interaction (e.g. erase mode, drag-to-paint) → add it to the Usage section.
+- Lifting a known limitation (e.g. collider-free mesh support) → remove it from the Limitations section.
+- Changing the minimum Unity version → update Requirements.
+
+The README is the public-facing doc for users installing via Package Manager; it should always reflect what the tool actually does.
+
 ## Branch
 
 Default branch is `main`.
