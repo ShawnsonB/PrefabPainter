@@ -32,21 +32,31 @@ namespace BurntoutStudio.AssetPainter
 
         private void BuildPrefabList()
         {
-            _prefabList = new ReorderableList(_brush.Prefabs, typeof(GameObject),
+            _prefabList = new ReorderableList(_brush.Prefabs, typeof(WeightedPrefab),
                 draggable: true, displayHeader: true, displayAddButton: true, displayRemoveButton: true);
 
             _prefabList.drawHeaderCallback = rect =>
-                EditorGUI.LabelField(rect, "Prefabs");
+            {
+                var prefabRect  = new Rect(rect.x, rect.y, rect.width - 62f, rect.height);
+                var weightRect  = new Rect(rect.xMax - 60f, rect.y, 60f, rect.height);
+                EditorGUI.LabelField(prefabRect, "Prefab");
+                EditorGUI.LabelField(weightRect, "Weight");
+            };
 
             _prefabList.drawElementCallback = (rect, index, isActive, isFocused) =>
             {
                 rect.y += 2;
                 rect.height = EditorGUIUtility.singleLineHeight;
-                _brush.Prefabs[index] = (GameObject)EditorGUI.ObjectField(
-                    rect, _brush.Prefabs[index], typeof(GameObject), allowSceneObjects: false);
+
+                var item        = _brush.Prefabs[index];
+                var prefabRect  = new Rect(rect.x, rect.y, rect.width - 62f, rect.height);
+                var weightRect  = new Rect(rect.xMax - 60f, rect.y, 60f, rect.height);
+
+                item.Prefab  = (GameObject)EditorGUI.ObjectField(prefabRect, item.Prefab, typeof(GameObject), allowSceneObjects: false);
+                item.Weight  = Mathf.Max(0f, EditorGUI.FloatField(weightRect, item.Weight));
             };
 
-            _prefabList.onAddCallback = _ => _brush.Prefabs.Add(null);
+            _prefabList.onAddCallback = _ => _brush.Prefabs.Add(new WeightedPrefab());
         }
 
         private void OnGUI()
@@ -120,7 +130,7 @@ namespace BurntoutStudio.AssetPainter
                 foreach (var obj in DragAndDrop.objectReferences)
                 {
                     if (obj is GameObject go && IsPrefab(go))
-                        _brush.Prefabs.Add(go);
+                        _brush.Prefabs.Add(new WeightedPrefab { Prefab = go, Weight = 1f });
                 }
                 evt.Use();
                 Repaint();

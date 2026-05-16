@@ -11,6 +11,6 @@ namespace BurntoutStudio.AssetPainter
         public bool  RandomizeYaw  = true;
         public Vector2 ScaleRange  = new Vector2(0.8f, 1.2f);
 
-        public List<GameObject> Prefabs = new();
+        public List<WeightedPrefab> Prefabs = new();
     }
 }

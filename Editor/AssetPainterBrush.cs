@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -17,7 +18,7 @@ namespace BurntoutStudio.AssetPainter
 
             for (int i = 0; i < brush.Density; i++)
             {
-                var prefab = prefabs[Random.Range(0, prefabs.Count)];
+                var prefab = PickWeightedRandom(prefabs);
                 if (prefab == null) continue;
 
                 var candidate = SamplePointInDisc(ctx.Hit.point, ctx.Hit.normal, brush.Radius);
@@ -36,6 +37,26 @@ namespace BurntoutStudio.AssetPainter
 
                 Undo.RegisterCreatedObjectUndo(instance, "Paint Asset");
             }
+        }
+
+        private static GameObject PickWeightedRandom(List<WeightedPrefab> prefabs)
+        {
+            float total = 0f;
+            foreach (var wp in prefabs)
+                if (wp.Prefab != null) total += wp.Weight;
+
+            if (total <= 0f) return null;
+
+            float roll       = Random.Range(0f, total);
+            float cumulative = 0f;
+            foreach (var wp in prefabs)
+            {
+                if (wp.Prefab == null) continue;
+                cumulative += wp.Weight;
+                if (roll < cumulative) return wp.Prefab;
+            }
+
+            return null;
         }
 
         // Lifts the candidate point along the original normal and raycasts back down,
