@@ -1,0 +1,13 @@
+{
+  "name": "com.burntoutstudio.assetpainter",
+  "version": "0.1.0",
+  "displayName": "Asset Painter Tool",
+  "description": "Paint prefabs and assets onto any mesh surface in the Unity Editor — not limited to Terrain.",
+  "unity": "2022.3",
+  "author": {
+    "name": "Burnt Out Studio",
+    "email": "shawnbrackett@burntoutstudio.com"
+  },
+  "keywords": ["editor", "terrain", "mesh", "painting", "prefab"],
+  "category": "Editor"
+}
