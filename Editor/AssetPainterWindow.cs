@@ -1,4 +1,5 @@
 using UnityEditor;
+using UnityEditorInternal;
 using UnityEngine;
 
 namespace BurntoutStudio.AssetPainter
@@ -6,6 +7,7 @@ namespace BurntoutStudio.AssetPainter
     public class AssetPainterWindow : EditorWindow
     {
         private BrushSettings _brush;
+        private ReorderableList _prefabList;
 
         [MenuItem("Tools/Asset Painter")]
         public static void Open()
@@ -19,11 +21,32 @@ namespace BurntoutStudio.AssetPainter
 
             if (_brush == null)
                 _brush = CreateInstance<BrushSettings>();
+
+            BuildPrefabList();
         }
 
         private void OnDisable()
         {
             SceneView.duringSceneGui -= OnSceneGUI;
+        }
+
+        private void BuildPrefabList()
+        {
+            _prefabList = new ReorderableList(_brush.Prefabs, typeof(GameObject),
+                draggable: true, displayHeader: true, displayAddButton: true, displayRemoveButton: true);
+
+            _prefabList.drawHeaderCallback = rect =>
+                EditorGUI.LabelField(rect, "Prefabs");
+
+            _prefabList.drawElementCallback = (rect, index, isActive, isFocused) =>
+            {
+                rect.y += 2;
+                rect.height = EditorGUIUtility.singleLineHeight;
+                _brush.Prefabs[index] = (GameObject)EditorGUI.ObjectField(
+                    rect, _brush.Prefabs[index], typeof(GameObject), allowSceneObjects: false);
+            };
+
+            _prefabList.onAddCallback = _ => _brush.Prefabs.Add(null);
         }
 
         private void OnGUI()
@@ -32,15 +55,80 @@ namespace BurntoutStudio.AssetPainter
 
             if (_brush != null)
             {
-                _brush.Radius    = EditorGUILayout.Slider("Radius",    _brush.Radius,    0.1f, 50f);
-                _brush.Density   = EditorGUILayout.IntSlider("Density", _brush.Density,   1,    50);
-                _brush.AlignToNormal = EditorGUILayout.Toggle("Align to Normal", _brush.AlignToNormal);
+                _brush.Radius        = EditorGUILayout.Slider("Radius",            _brush.Radius,        0.1f, 50f);
+                _brush.Density       = EditorGUILayout.IntSlider("Density",         _brush.Density,       1,    50);
+                _brush.AlignToNormal = EditorGUILayout.Toggle("Align to Normal",    _brush.AlignToNormal);
                 _brush.RandomizeYaw  = EditorGUILayout.Toggle("Randomize Rotation", _brush.RandomizeYaw);
+                _brush.ScaleRange    = EditorGUILayout.Vector2Field("Scale Range",  _brush.ScaleRange);
+
+                EditorGUILayout.Space();
+                _prefabList.DoLayoutList();
+
+                DrawDropZone();
+            }
+        }
+
+        private void DrawDropZone()
+        {
+            var dropRect = GUILayoutUtility.GetRect(0, 40, GUILayout.ExpandWidth(true));
+            var isDraggingPrefab = IsDraggingPrefabs();
+
+            var style = new GUIStyle(EditorStyles.helpBox)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize   = 11,
+            };
+
+            GUI.color = isDraggingPrefab ? new Color(0.4f, 1f, 0.6f, 1f) : Color.white;
+            GUI.Box(dropRect, "Drop prefabs here to add them", style);
+            GUI.color = Color.white;
+
+            HandleDragAndDrop(dropRect);
+        }
+
+        private static bool IsDraggingPrefabs()
+        {
+            if (Event.current.type != EventType.DragUpdated &&
+                Event.current.type != EventType.DragPerform) return false;
+
+            foreach (var obj in DragAndDrop.objectReferences)
+            {
+                if (obj is GameObject go && IsPrefab(go)) return true;
+            }
+            return false;
+        }
+
+        private void HandleDragAndDrop(Rect dropRect)
+        {
+            var evt = Event.current;
+            if (!dropRect.Contains(evt.mousePosition)) return;
+            if (evt.type != EventType.DragUpdated && evt.type != EventType.DragPerform) return;
+
+            bool hasPrefab = false;
+            foreach (var obj in DragAndDrop.objectReferences)
+            {
+                if (obj is GameObject go && IsPrefab(go)) { hasPrefab = true; break; }
             }
 
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Drag prefabs into the Scene View to paint.", EditorStyles.helpBox);
+            if (!hasPrefab) return;
+
+            DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+
+            if (evt.type == EventType.DragPerform)
+            {
+                DragAndDrop.AcceptDrag();
+                foreach (var obj in DragAndDrop.objectReferences)
+                {
+                    if (obj is GameObject go && IsPrefab(go))
+                        _brush.Prefabs.Add(go);
+                }
+                evt.Use();
+                Repaint();
+            }
         }
+
+        private static bool IsPrefab(GameObject go) =>
+            PrefabUtility.GetPrefabAssetType(go) != PrefabAssetType.NotAPrefab;
 
         private void OnSceneGUI(SceneView sceneView)
         {
