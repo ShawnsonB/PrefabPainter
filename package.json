@@ -9,5 +9,6 @@
     "email": "shawnbrackett@burntoutstudio.com"
   },
   "keywords": ["editor", "terrain", "mesh", "painting", "prefab"],
-  "category": "Editor"
+  "category": "Editor",
+  "license": "MIT"
 }

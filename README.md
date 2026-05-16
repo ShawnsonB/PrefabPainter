@@ -61,6 +61,10 @@ Paintable surfaces are outlined in green in the Scene View. The **Is Enabled** c
 - Meshes must have a **collider** for hit detection. Support for collider-free meshes (raw triangle intersection) is planned.
 - The tool is Editor-only and adds no runtime overhead to builds.
 
+## Contributing
+
+Bug reports and feature requests are welcome — please use the issue templates. See [CONTRIBUTING.md](CONTRIBUTING.md) for pull request guidelines.
+
 ## License
 
-MIT
+[MIT](LICENSE) — © 2026 Burnt Out Studio
