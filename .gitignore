@@ -20,7 +20,9 @@
 .DS_Store
 Thumbs.db
 
+# Unity meta files
+*.meta
+
 # Claude Code
 .claude/
 CLAUDE.md
-CLAUDE.md.meta
